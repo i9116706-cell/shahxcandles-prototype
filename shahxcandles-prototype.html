@@ -1,0 +1,1742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SHAHXCANDLES — Master the Markets</title>
+<meta name="description" content="Learn to trade from a professional trader. Live streams, VIP signals, and 1-on-1 mentorship by Shah."/>
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Montserrat:wght@400;600;700;900&display=swap" rel="stylesheet"/>
+
+<!-- Three.js -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.min.js"></script>
+<!-- GSAP -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js"></script>
+
+<style>
+/* ===== RESET & ROOT ===== */
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --accent:#CDF140;
+  --accent2:#00E38C;
+  --bg:#0F0F0F;
+  --panel:#1A1A1A;
+  --panel2:#141414;
+  --text:#F0F0F0;
+  --text-muted:#888;
+  --border:rgba(255,255,255,0.08);
+  --glass:rgba(255,255,255,0.03);
+  --radius:16px;
+  --font-head:'Manrope',sans-serif;
+  --font-body:'Manrope',sans-serif;
+  --font-accent:'Montserrat',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--font-body);
+  font-size:16px;
+  line-height:1.6;
+  overflow-x:hidden;
+}
+a{color:inherit;text-decoration:none}
+button{cursor:pointer;border:none;outline:none;font-family:var(--font-body)}
+img{max-width:100%;display:block}
+
+/* ===== PAGES ===== */
+.page{display:none;min-height:100vh;animation:fadeIn .4s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ===== CANVAS ===== */
+#hero-canvas{
+  position:absolute;top:0;left:0;width:100%;height:100%;
+  z-index:0;pointer-events:none;
+}
+
+/* ===== NAV ===== */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  padding:0 40px;height:64px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(15,15,15,0.85);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  transition:transform .3s ease;
+}
+.nav-logo{
+  font-family:var(--font-accent);font-weight:900;font-size:1.2rem;
+  letter-spacing:2px;color:var(--accent);
+}
+.nav-links{display:flex;gap:32px;align-items:center}
+.nav-links a{
+  font-size:.875rem;font-weight:600;color:var(--text-muted);
+  transition:color .2s;letter-spacing:.5px;
+}
+.nav-links a:hover,.nav-links a.active{color:var(--text)}
+.nav-cta{
+  background:var(--accent);color:#0F0F0F;
+  padding:10px 24px;border-radius:50px;
+  font-weight:700;font-size:.875rem;letter-spacing:.5px;
+  transition:transform .2s,box-shadow .2s;
+}
+.nav-cta:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(205,241,64,.3)}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px}
+.hamburger span{width:24px;height:2px;background:var(--text);display:block;transition:.3s}
+
+/* ===== BUTTONS ===== */
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:14px 32px;border-radius:50px;
+  font-weight:700;font-size:.9rem;letter-spacing:.5px;
+  transition:all .2s ease;
+}
+.btn-primary{background:var(--accent);color:#0F0F0F}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(205,241,64,.35)}
+.btn-secondary{
+  background:transparent;color:var(--text);
+  border:1px solid var(--border);
+}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent)}
+.btn-ghost{background:var(--glass);color:var(--text);border:1px solid var(--border);backdrop-filter:blur(10px)}
+.btn-ghost:hover{background:rgba(255,255,255,.08)}
+
+/* ===== SECTIONS ===== */
+.section{padding:100px 40px;max-width:1200px;margin:0 auto}
+.section-label{
+  font-size:.75rem;font-weight:700;letter-spacing:3px;
+  color:var(--accent);text-transform:uppercase;margin-bottom:16px;
+}
+.section-title{
+  font-family:var(--font-head);font-size:clamp(2rem,5vw,3.5rem);
+  font-weight:800;line-height:1.1;margin-bottom:20px;
+}
+.section-sub{font-size:1.1rem;color:var(--text-muted);max-width:600px;line-height:1.7}
+
+/* ===== GLASS CARD ===== */
+.glass-card{
+  background:var(--glass);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  padding:32px;
+}
+
+/* ===== BADGE ===== */
+.badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 16px;border-radius:50px;font-size:.75rem;
+  font-weight:700;letter-spacing:1px;
+}
+.badge-accent{background:rgba(205,241,64,.12);color:var(--accent);border:1px solid rgba(205,241,64,.2)}
+.badge-green{background:rgba(0,227,140,.12);color:var(--accent2);border:1px solid rgba(0,227,140,.2)}
+.badge-red{background:rgba(255,77,77,.12);color:#FF4D4D;border:1px solid rgba(255,77,77,.2)}
+
+/* ===== DIVIDER ===== */
+.divider{border:none;border-top:1px solid var(--border);margin:60px 0}
+
+/* ============================================================
+   LANDING PAGE
+============================================================ */
+/* Hero */
+.hero{
+  position:relative;min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+.hero-content{
+  position:relative;z-index:2;text-align:center;
+  padding:120px 40px 80px;max-width:900px;margin:0 auto;
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(205,241,64,.1);border:1px solid rgba(205,241,64,.2);
+  border-radius:50px;padding:8px 20px;
+  font-size:.8rem;font-weight:700;color:var(--accent);
+  letter-spacing:2px;text-transform:uppercase;margin-bottom:32px;
+}
+.hero-eyebrow::before{
+  content:'';width:6px;height:6px;border-radius:50%;
+  background:var(--accent);animation:pulse 2s infinite;
+}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.4)}}
+.hero-title{
+  font-family:var(--font-head);
+  font-size:clamp(3rem,8vw,7rem);
+  font-weight:800;line-height:1;
+  letter-spacing:-2px;margin-bottom:24px;
+}
+.hero-title .highlight{
+  color:var(--accent);
+  text-shadow:0 0 60px rgba(205,241,64,.4);
+}
+.hero-sub{
+  font-size:clamp(1rem,2vw,1.3rem);color:var(--text-muted);
+  max-width:560px;margin:0 auto 48px;line-height:1.7;
+}
+.hero-actions{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.hero-stats{
+  display:flex;gap:48px;justify-content:center;
+  margin-top:80px;flex-wrap:wrap;
+}
+.hero-stat-num{
+  font-family:var(--font-head);font-size:2.5rem;font-weight:800;
+  color:var(--accent);
+}
+.hero-stat-label{font-size:.8rem;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase}
+.hero-overlay{
+  position:absolute;inset:0;z-index:1;
+  background:linear-gradient(to bottom, rgba(15,15,15,.3) 0%, rgba(15,15,15,.0) 40%, rgba(15,15,15,.8) 100%);
+}
+.hero-grid{
+  position:absolute;inset:0;z-index:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+  background-size:60px 60px;
+  mask-image:radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+}
+
+/* Features */
+.features-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:24px;margin-top:60px;
+}
+.feature-card{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:var(--radius);padding:32px;
+  transition:border-color .3s,transform .3s;
+}
+.feature-card:hover{border-color:rgba(205,241,64,.3);transform:translateY(-4px)}
+.feature-icon{
+  width:48px;height:48px;border-radius:12px;
+  background:rgba(205,241,64,.1);border:1px solid rgba(205,241,64,.2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.5rem;margin-bottom:20px;
+}
+.feature-title{font-weight:700;font-size:1.1rem;margin-bottom:8px}
+.feature-desc{font-size:.9rem;color:var(--text-muted);line-height:1.6}
+
+/* Pricing */
+.pricing-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+  gap:24px;margin-top:60px;align-items:start;
+}
+.pricing-card{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:var(--radius);padding:40px;
+  position:relative;overflow:hidden;transition:border-color .3s;
+}
+.pricing-card.featured{
+  border-color:rgba(205,241,64,.4);
+  background:linear-gradient(135deg, rgba(205,241,64,.05) 0%, var(--panel) 100%);
+}
+.pricing-card.featured::before{
+  content:'MOST POPULAR';
+  position:absolute;top:20px;right:-30px;
+  background:var(--accent);color:#0F0F0F;
+  font-size:.65rem;font-weight:900;letter-spacing:2px;
+  padding:6px 40px;transform:rotate(45deg);
+}
+.pricing-tier{font-size:.75rem;font-weight:700;letter-spacing:3px;color:var(--accent);text-transform:uppercase;margin-bottom:12px}
+.pricing-name{font-family:var(--font-head);font-size:1.8rem;font-weight:800;margin-bottom:8px}
+.pricing-price{margin:24px 0}
+.pricing-price .amount{font-size:3rem;font-weight:800;color:var(--accent)}
+.pricing-price .period{font-size:.9rem;color:var(--text-muted)}
+.pricing-price .free-label{font-size:2rem;font-weight:800;color:var(--accent2)}
+.pricing-desc{font-size:.9rem;color:var(--text-muted);margin-bottom:24px;line-height:1.6}
+.pricing-features{list-style:none;margin-bottom:32px}
+.pricing-features li{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:10px 0;border-bottom:1px solid var(--border);
+  font-size:.9rem;
+}
+.pricing-features li:last-child{border:none}
+.pricing-features li::before{
+  content:'✓';color:var(--accent);font-weight:900;
+  width:18px;height:18px;flex-shrink:0;margin-top:1px;
+}
+
+/* Testimonials */
+.testimonials-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:24px;margin-top:60px;
+}
+.testimonial-card{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:var(--radius);padding:32px;
+}
+.testimonial-stars{color:var(--accent);font-size:1rem;margin-bottom:16px;letter-spacing:2px}
+.testimonial-text{font-size:.95rem;line-height:1.7;color:var(--text-muted);margin-bottom:24px;font-style:italic}
+.testimonial-author{display:flex;align-items:center;gap:12px}
+.testimonial-avatar{
+  width:40px;height:40px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:.9rem;color:#0F0F0F;flex-shrink:0;
+}
+.testimonial-name{font-weight:700;font-size:.9rem}
+.testimonial-handle{font-size:.8rem;color:var(--text-muted)}
+
+/* CTA Banner */
+.cta-banner{
+  background:linear-gradient(135deg,rgba(205,241,64,.1),rgba(0,227,140,.05));
+  border:1px solid rgba(205,241,64,.2);
+  border-radius:24px;padding:80px 60px;text-align:center;
+  margin:0 40px 100px;position:relative;overflow:hidden;
+}
+.cta-banner::before{
+  content:'';position:absolute;top:-100px;left:50%;transform:translateX(-50%);
+  width:300px;height:300px;
+  background:radial-gradient(circle,rgba(205,241,64,.15),transparent 70%);
+}
+
+/* Footer */
+.footer{
+  border-top:1px solid var(--border);padding:40px;
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:20px;
+}
+.footer-logo{font-family:var(--font-accent);font-weight:900;color:var(--accent);letter-spacing:2px}
+.footer-links{display:flex;gap:24px}
+.footer-links a{font-size:.85rem;color:var(--text-muted)}
+.footer-links a:hover{color:var(--text)}
+.footer-copy{font-size:.8rem;color:var(--text-muted)}
+
+/* ============================================================
+   DASHBOARD PAGE
+============================================================ */
+.dashboard-layout{
+  display:grid;grid-template-columns:240px 1fr;
+  min-height:100vh;padding-top:64px;
+}
+.sidebar{
+  background:var(--panel2);border-right:1px solid var(--border);
+  padding:32px 0;position:sticky;top:64px;height:calc(100vh - 64px);
+  overflow-y:auto;
+}
+.sidebar-section{margin-bottom:8px}
+.sidebar-label{
+  font-size:.65rem;font-weight:700;letter-spacing:2px;
+  color:var(--text-muted);text-transform:uppercase;
+  padding:16px 24px 8px;
+}
+.sidebar-item{
+  display:flex;align-items:center;gap:12px;
+  padding:10px 24px;cursor:pointer;
+  font-size:.875rem;font-weight:600;color:var(--text-muted);
+  transition:all .2s;border-left:2px solid transparent;
+}
+.sidebar-item:hover,.sidebar-item.active{
+  color:var(--text);background:rgba(255,255,255,.04);
+  border-left-color:var(--accent);
+}
+.sidebar-item.active{color:var(--accent)}
+.sidebar-badge{
+  margin-left:auto;background:var(--accent);color:#0F0F0F;
+  font-size:.65rem;font-weight:900;padding:2px 7px;border-radius:50px;
+}
+.dashboard-main{padding:40px;overflow-y:auto}
+.dashboard-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:40px;flex-wrap:wrap;gap:16px}
+.dashboard-welcome{font-size:1.5rem;font-weight:700}
+.dashboard-welcome span{color:var(--accent)}
+.dash-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:32px}
+.dash-stat{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:var(--radius);padding:20px;
+}
+.dash-stat-label{font-size:.75rem;color:var(--text-muted);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
+.dash-stat-value{font-size:1.8rem;font-weight:800;color:var(--accent)}
+.dash-stat-change{font-size:.75rem;color:var(--accent2)}
+
+/* Live Banner */
+.live-banner{
+  background:linear-gradient(135deg,rgba(255,50,50,.1),rgba(205,241,64,.05));
+  border:1px solid rgba(255,50,50,.3);
+  border-radius:var(--radius);padding:24px;
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:32px;flex-wrap:wrap;gap:16px;
+}
+.live-dot{width:10px;height:10px;border-radius:50%;background:#FF3232;animation:livepulse 1.5s infinite}
+@keyframes livepulse{0%,100%{box-shadow:0 0 0 0 rgba(255,50,50,.5)}70%{box-shadow:0 0 0 8px transparent}}
+.live-info{display:flex;align-items:center;gap:16px}
+.live-label{
+  background:#FF3232;color:#fff;
+  font-size:.7rem;font-weight:900;letter-spacing:2px;
+  padding:4px 10px;border-radius:4px;
+}
+
+/* Signal Feed */
+.signal-item{
+  display:flex;align-items:center;gap:16px;
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:12px;padding:16px;margin-bottom:12px;
+  transition:border-color .2s;
+}
+.signal-item:hover{border-color:rgba(205,241,64,.2)}
+.signal-pair{font-family:var(--font-accent);font-weight:700;font-size:1rem;min-width:80px}
+.signal-dir{
+  padding:4px 12px;border-radius:6px;font-size:.75rem;font-weight:700;letter-spacing:1px;
+}
+.signal-dir.buy{background:rgba(0,227,140,.15);color:var(--accent2)}
+.signal-dir.sell{background:rgba(255,77,77,.15);color:#FF4D4D}
+.signal-info{flex:1}
+.signal-entry{font-size:.8rem;color:var(--text-muted)}
+.signal-time{font-size:.75rem;color:var(--text-muted);margin-left:auto}
+.signal-tp{font-size:.8rem;color:var(--accent2)}
+
+/* Schedule */
+.schedule-item{
+  display:flex;align-items:center;gap:16px;
+  padding:16px 0;border-bottom:1px solid var(--border);
+}
+.schedule-item:last-child{border:none}
+.schedule-date{
+  background:var(--panel2);border:1px solid var(--border);
+  border-radius:10px;padding:8px 14px;text-align:center;min-width:56px;
+}
+.schedule-day{font-size:.7rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px}
+.schedule-num{font-size:1.4rem;font-weight:800;color:var(--accent)}
+.schedule-info{flex:1}
+.schedule-name{font-weight:600;font-size:.95rem}
+.schedule-time{font-size:.8rem;color:var(--text-muted)}
+.schedule-type{padding:4px 10px;border-radius:6px;font-size:.7rem;font-weight:700}
+.schedule-type.live{background:rgba(255,50,50,.15);color:#FF5555}
+.schedule-type.vip{background:rgba(205,241,64,.12);color:var(--accent)}
+.schedule-type.webinar{background:rgba(0,227,140,.12);color:var(--accent2)}
+
+/* Video Grid */
+.video-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px}
+.video-card{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:var(--radius);overflow:hidden;cursor:pointer;
+  transition:border-color .2s,transform .2s;
+}
+.video-card:hover{border-color:rgba(205,241,64,.3);transform:translateY(-3px)}
+.video-thumb{
+  aspect-ratio:16/9;background:var(--panel2);
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+}
+.video-thumb-bg{
+  position:absolute;inset:0;
+  background:linear-gradient(135deg,#141414,#1f1f1f);
+}
+.video-play{
+  width:44px;height:44px;border-radius:50%;
+  background:rgba(205,241,64,.2);border:1px solid rgba(205,241,64,.4);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.2rem;z-index:1;
+  transition:background .2s;
+}
+.video-card:hover .video-play{background:var(--accent);color:#0F0F0F}
+.video-duration{
+  position:absolute;bottom:8px;right:8px;z-index:1;
+  background:rgba(0,0,0,.8);color:#fff;font-size:.7rem;
+  padding:2px 6px;border-radius:4px;font-weight:600;
+}
+.video-info{padding:14px}
+.video-title{font-size:.85rem;font-weight:600;margin-bottom:4px;line-height:1.4}
+.video-meta{font-size:.75rem;color:var(--text-muted)}
+.video-progress{height:3px;background:var(--border);border-radius:2px;margin-top:10px}
+.video-progress-fill{height:100%;background:var(--accent);border-radius:2px}
+
+/* ============================================================
+   LIVE STREAM PAGE
+============================================================ */
+.stream-layout{
+  display:grid;grid-template-columns:1fr 360px;
+  height:calc(100vh - 64px);padding-top:64px;
+}
+.stream-main{background:#000;display:flex;flex-direction:column}
+.stream-player{
+  flex:1;background:#0a0a0a;display:flex;align-items:center;justify-content:center;
+  position:relative;
+}
+.stream-placeholder{text-align:center}
+.stream-placeholder-icon{font-size:4rem;margin-bottom:16px;opacity:.3}
+.stream-placeholder-text{color:var(--text-muted);font-size:.9rem}
+.stream-player-bar{
+  background:var(--panel2);border-top:1px solid var(--border);
+  padding:12px 20px;display:flex;align-items:center;gap:16px;
+}
+.stream-live-badge{
+  background:#FF3232;color:#fff;font-size:.7rem;font-weight:900;
+  letter-spacing:2px;padding:4px 10px;border-radius:4px;
+}
+.stream-viewers{font-size:.85rem;color:var(--text-muted);display:flex;align-items:center;gap:6px}
+.stream-title-bar{font-weight:600;font-size:1rem}
+.stream-controls{display:flex;gap:8px;margin-left:auto}
+.stream-btn{
+  background:var(--glass);border:1px solid var(--border);
+  color:var(--text);padding:8px 16px;border-radius:8px;
+  font-size:.8rem;font-weight:600;cursor:pointer;transition:all .2s;
+}
+.stream-btn:hover{background:rgba(255,255,255,.08)}
+
+/* Chat */
+.chat-panel{
+  background:var(--panel2);border-left:1px solid var(--border);
+  display:flex;flex-direction:column;
+}
+.chat-header{
+  padding:16px 20px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.chat-header-title{font-weight:700;font-size:.95rem}
+.chat-online{font-size:.75rem;color:var(--accent2)}
+.chat-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.chat-msg{display:flex;flex-direction:column;gap:2px}
+.chat-msg-header{display:flex;align-items:center;gap:8px}
+.chat-msg-user{font-size:.8rem;font-weight:700;color:var(--accent)}
+.chat-msg-user.vip::after{
+  content:'VIP';font-size:.6rem;background:rgba(205,241,64,.15);
+  color:var(--accent);border-radius:4px;padding:1px 5px;margin-left:4px;
+}
+.chat-msg-time{font-size:.7rem;color:var(--text-muted)}
+.chat-msg-text{font-size:.85rem;line-height:1.5;color:var(--text-muted)}
+.chat-input-area{
+  padding:16px;border-top:1px solid var(--border);display:flex;gap:8px;
+}
+.chat-input{
+  flex:1;background:var(--panel);border:1px solid var(--border);
+  border-radius:8px;padding:10px 14px;color:var(--text);
+  font-family:var(--font-body);font-size:.875rem;
+  outline:none;transition:border-color .2s;
+}
+.chat-input:focus{border-color:rgba(205,241,64,.4)}
+.chat-input::placeholder{color:var(--text-muted)}
+.chat-send{
+  background:var(--accent);color:#0F0F0F;border-radius:8px;
+  padding:10px 16px;font-weight:700;font-size:.85rem;
+  cursor:pointer;transition:opacity .2s;
+}
+.chat-send:hover{opacity:.85}
+
+/* ============================================================
+   VIP MEMBERS AREA
+============================================================ */
+.vip-layout{display:grid;grid-template-columns:1fr 300px;gap:32px;padding:32px 40px;padding-top:calc(64px + 32px);max-width:1400px;margin:0 auto}
+.vip-player-wrap{}
+.vip-video-player{
+  aspect-ratio:16/9;background:#000;border-radius:var(--radius);
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;border:1px solid var(--border);
+}
+.vip-player-overlay{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  background:linear-gradient(to top,rgba(0,0,0,.8) 0%,transparent 50%);
+}
+.vip-big-play{
+  width:64px;height:64px;border-radius:50%;
+  background:rgba(205,241,64,.2);border:2px solid var(--accent);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.8rem;cursor:pointer;transition:all .2s;
+}
+.vip-big-play:hover{background:var(--accent);color:#0F0F0F}
+.vip-info{padding:20px 0}
+.vip-module{font-size:.75rem;color:var(--accent);font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}
+.vip-video-title{font-size:1.5rem;font-weight:800;margin-bottom:12px}
+.vip-video-meta{font-size:.85rem;color:var(--text-muted);display:flex;gap:16px}
+
+/* Playlist */
+.playlist{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.playlist-header{padding:20px;border-bottom:1px solid var(--border)}
+.playlist-header-title{font-weight:700;font-size:1rem;margin-bottom:4px}
+.playlist-progress-text{font-size:.8rem;color:var(--text-muted)}
+.playlist-progress-bar{height:4px;background:var(--border);border-radius:2px;margin-top:12px}
+.playlist-progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:2px;width:35%}
+.playlist-item{
+  display:flex;align-items:center;gap:12px;padding:12px 20px;
+  cursor:pointer;transition:background .2s;border-bottom:1px solid var(--border);
+}
+.playlist-item:last-child{border:none}
+.playlist-item:hover{background:rgba(255,255,255,.04)}
+.playlist-item.active{background:rgba(205,241,64,.07);border-left:2px solid var(--accent)}
+.playlist-num{font-size:.8rem;color:var(--text-muted);min-width:24px;font-weight:600}
+.playlist-item.active .playlist-num{color:var(--accent)}
+.playlist-item-title{flex:1;font-size:.85rem;font-weight:600;line-height:1.3}
+.playlist-item-dur{font-size:.75rem;color:var(--text-muted)}
+.playlist-check{color:var(--accent2);font-size:.9rem}
+
+/* ============================================================
+   PRICING PAGE
+============================================================ */
+.pricing-page-hero{
+  text-align:center;padding:120px 40px 60px;
+}
+.pricing-compare{
+  max-width:1000px;margin:60px auto;padding:0 40px;
+}
+.compare-table{width:100%;border-collapse:collapse}
+.compare-table th{
+  padding:16px 20px;text-align:left;
+  border-bottom:1px solid var(--border);
+  font-size:.8rem;font-weight:700;color:var(--text-muted);
+  letter-spacing:1px;text-transform:uppercase;
+}
+.compare-table th:not(:first-child){text-align:center}
+.compare-table td{
+  padding:14px 20px;border-bottom:1px solid var(--border);
+  font-size:.9rem;
+}
+.compare-table td:not(:first-child){text-align:center}
+.compare-table tr:hover td{background:rgba(255,255,255,.02)}
+.check-yes{color:var(--accent2);font-size:1.1rem}
+.check-no{color:var(--text-muted);opacity:.3}
+.check-partial{color:var(--accent);font-size:.8rem;font-weight:700}
+
+/* ============================================================
+   BOOKING PAGE
+============================================================ */
+.booking-layout{
+  display:grid;grid-template-columns:1fr 1fr;gap:60px;
+  max-width:1100px;margin:0 auto;padding:120px 40px;
+}
+.shah-profile{text-align:center}
+.shah-avatar{
+  width:120px;height:120px;border-radius:50%;margin:0 auto 24px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:3rem;font-weight:800;color:#0F0F0F;font-family:var(--font-accent);
+  border:3px solid rgba(205,241,64,.3);
+}
+.shah-name{font-size:2rem;font-weight:800;margin-bottom:8px}
+.shah-title{color:var(--accent);font-size:1rem;font-weight:600;margin-bottom:24px}
+.shah-bio{color:var(--text-muted);line-height:1.8;font-size:.95rem;margin-bottom:32px}
+.shah-badges{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.shah-stat-row{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:32px;
+}
+.shah-stat{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:12px;padding:16px;text-align:center;
+}
+.shah-stat-val{font-size:1.5rem;font-weight:800;color:var(--accent)}
+.shah-stat-lbl{font-size:.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px}
+
+/* Calendly Mock */
+.calendly-mock{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:var(--radius);overflow:hidden;
+}
+.calendly-header{
+  background:var(--panel2);padding:24px;
+  border-bottom:1px solid var(--border);
+}
+.calendly-title{font-weight:700;font-size:1.1rem;margin-bottom:4px}
+.calendly-duration{font-size:.85rem;color:var(--text-muted);display:flex;align-items:center;gap:6px}
+.calendly-body{padding:24px}
+.calendly-month{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:16px;
+}
+.calendly-month-name{font-weight:700}
+.calendly-month-nav{
+  background:var(--glass);border:1px solid var(--border);
+  border-radius:8px;padding:6px 12px;cursor:pointer;font-size:.8rem;
+  color:var(--text-muted);transition:color .2s;
+}
+.calendly-month-nav:hover{color:var(--text)}
+.calendly-week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:8px}
+.calendly-week-day{text-align:center;font-size:.7rem;color:var(--text-muted);font-weight:600;letter-spacing:1px;text-transform:uppercase;padding:4px 0}
+.calendly-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-day{
+  aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;
+  font-size:.85rem;cursor:pointer;transition:all .2s;
+}
+.cal-day.empty{pointer-events:none}
+.cal-day.available{background:var(--panel2);color:var(--text);border:1px solid var(--border)}
+.cal-day.available:hover{border-color:var(--accent);color:var(--accent)}
+.cal-day.selected{background:var(--accent);color:#0F0F0F;font-weight:700}
+.cal-day.unavailable{color:var(--text-muted);opacity:.3;pointer-events:none}
+.cal-day.today{border:1px solid rgba(205,241,64,.3)}
+.time-slots{margin-top:24px;border-top:1px solid var(--border);padding-top:20px}
+.time-slot-label{font-size:.8rem;color:var(--text-muted);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:12px}
+.time-slots-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.time-slot{
+  background:var(--panel2);border:1px solid var(--border);
+  border-radius:8px;padding:10px;text-align:center;
+  font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s;
+}
+.time-slot:hover{border-color:var(--accent);color:var(--accent)}
+.time-slot.selected{background:var(--accent);color:#0F0F0F;border-color:var(--accent)}
+.calendly-confirm{
+  margin-top:20px;padding-top:20px;border-top:1px solid var(--border);
+}
+.pricing-detail{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:16px;
+}
+.pricing-detail-label{font-size:.9rem;color:var(--text-muted)}
+.pricing-detail-price{font-size:1.5rem;font-weight:800;color:var(--accent)}
+
+/* ============================================================
+   RESPONSIVE
+============================================================ */
+@media(max-width:1024px){
+  .dashboard-layout{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .stream-layout{grid-template-columns:1fr}
+  .chat-panel{display:none}
+  .vip-layout{grid-template-columns:1fr}
+  .booking-layout{grid-template-columns:1fr}
+}
+@media(max-width:768px){
+  .nav{padding:0 20px}
+  .nav-links{display:none}
+  .hamburger{display:flex}
+  .section{padding:60px 20px}
+  .pricing-grid{grid-template-columns:1fr}
+  .hero-stats{gap:24px}
+  .cta-banner{padding:48px 24px;margin:0 20px 60px}
+  .footer{flex-direction:column;text-align:center;padding:32px 20px}
+  .dashboard-main{padding:24px 20px}
+}
+@media(max-width:480px){
+  .hero-actions{flex-direction:column;align-items:center}
+  .btn{width:100%;justify-content:center}
+  .features-grid{grid-template-columns:1fr}
+}
+
+/* ===== SCROLL REVEAL ===== */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .7s ease,transform .7s ease}
+.reveal.visible{opacity:1;transform:none}
+.reveal-delay-1{transition-delay:.1s}
+.reveal-delay-2{transition-delay:.2s}
+.reveal-delay-3{transition-delay:.3s}
+</style>
+</head>
+<body>
+
+<!-- ===== NAV ===== -->
+<nav class="nav" id="navbar">
+  <div class="nav-logo" onclick="showPage('landing')" style="cursor:pointer">SHAHXCANDLES</div>
+  <div class="nav-links">
+    <a href="#" onclick="showPage('landing');return false">Home</a>
+    <a href="#" onclick="showPage('pricing');return false">Pricing</a>
+    <a href="#" onclick="showPage('stream');return false">Live</a>
+    <a href="#" onclick="showPage('dashboard');return false">Dashboard</a>
+    <a href="#" class="nav-cta btn" onclick="showPage('pricing');return false">Join VIP</a>
+  </div>
+  <div class="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ============================================================
+     PAGE: LANDING
+============================================================ -->
+<div id="page-landing" class="page active">
+
+  <!-- Hero -->
+  <section class="hero">
+    <canvas id="hero-canvas"></canvas>
+    <div class="hero-grid"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-eyebrow">Live Trading Education</div>
+      <h1 class="hero-title">
+        Master<br/><span class="highlight">the Markets</span>
+      </h1>
+      <p class="hero-sub">Learn professional trading strategies from Shah — a veteran trader with 10+ years of experience. Join thousands of students growing their wealth.</p>
+      <div class="hero-actions">
+        <a href="#" class="btn btn-primary" onclick="showPage('pricing');return false">Get Started Free →</a>
+        <a href="#" class="btn btn-ghost" onclick="showPage('stream');return false">▶ Watch Live</a>
+      </div>
+      <div class="hero-stats">
+        <div>
+          <div class="hero-stat-num">12K+</div>
+          <div class="hero-stat-label">Students</div>
+        </div>
+        <div>
+          <div class="hero-stat-num">87%</div>
+          <div class="hero-stat-label">Win Rate</div>
+        </div>
+        <div>
+          <div class="hero-stat-num">10+</div>
+          <div class="hero-stat-label">Years Exp.</div>
+        </div>
+        <div>
+          <div class="hero-stat-num">20</div>
+          <div class="hero-stat-label">VIP Videos</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <div class="section">
+    <div class="section-label reveal">What You Get</div>
+    <h2 class="section-title reveal reveal-delay-1">Everything You Need to<br/><span style="color:var(--accent)">Trade Like a Pro</span></h2>
+    <p class="section-sub reveal reveal-delay-2">From free live streams to 1-on-1 mentorship — Shah's platform has every level covered.</p>
+    <div class="features-grid">
+      <div class="feature-card reveal">
+        <div class="feature-icon">📡</div>
+        <div class="feature-title">Live Streams</div>
+        <div class="feature-desc">Watch Shah trade in real-time. Free for all members. Chat with the community during every session.</div>
+      </div>
+      <div class="feature-card reveal reveal-delay-1">
+        <div class="feature-icon">📊</div>
+        <div class="feature-title">VIP Signals</div>
+        <div class="feature-desc">Receive trade signals directly in the VIP chat with push notifications. Entry, TP, and SL included.</div>
+      </div>
+      <div class="feature-card reveal reveal-delay-2">
+        <div class="feature-icon">🎓</div>
+        <div class="feature-title">20 HD Videos</div>
+        <div class="feature-desc">A complete trading masterclass — from basics to advanced strategies. Watch at your own pace.</div>
+      </div>
+      <div class="feature-card reveal reveal-delay-3">
+        <div class="feature-icon">🕯️</div>
+        <div class="feature-title">Candle Patterns</div>
+        <div class="feature-desc">Deep-dive into Shah's candle analysis methodology. The core of every winning trade.</div>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon">💬</div>
+        <div class="feature-title">VIP Chat</div>
+        <div class="feature-desc">Private members-only community. Ask questions, share trades, and grow together 24/7.</div>
+      </div>
+      <div class="feature-card reveal reveal-delay-1">
+        <div class="feature-icon">🤝</div>
+        <div class="feature-title">1-on-1 Mentorship</div>
+        <div class="feature-desc">Book a private session directly with Shah. Personalized strategy for your trading style.</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- Pricing Preview -->
+  <div class="section">
+    <div class="section-label reveal">Pricing</div>
+    <h2 class="section-title reveal reveal-delay-1">Simple, Transparent Pricing</h2>
+    <p class="section-sub reveal reveal-delay-2">Start free. Upgrade when you're ready to go deeper.</p>
+    <div class="pricing-grid">
+      <!-- Free -->
+      <div class="pricing-card reveal">
+        <div class="pricing-tier">Free</div>
+        <div class="pricing-name">Community</div>
+        <div class="pricing-price"><span class="free-label">$0</span><span class="period"> forever</span></div>
+        <div class="pricing-desc">Start your trading journey. Watch Shah live and join the community.</div>
+        <ul class="pricing-features">
+          <li>Access to all Live Streams</li>
+          <li>Live Stream Chat</li>
+          <li>Email Newsletter</li>
+          <li>Stream Schedule</li>
+        </ul>
+        <a href="#" class="btn btn-secondary" style="width:100%;justify-content:center" onclick="showPage('pricing');return false">Get Started Free</a>
+      </div>
+      <!-- VIP -->
+      <div class="pricing-card featured reveal reveal-delay-1">
+        <div class="pricing-tier">VIP</div>
+        <div class="pricing-name">Members Club</div>
+        <div class="pricing-price"><span class="amount">$19</span><span class="period">.99/month</span></div>
+        <div class="pricing-desc">Everything you need to profit from the markets consistently.</div>
+        <ul class="pricing-features">
+          <li>Everything in Free</li>
+          <li>20 Trading Masterclass Videos</li>
+          <li>VIP Signals with Push Notifications</li>
+          <li>Private VIP Group Chat</li>
+          <li>Priority Support</li>
+          <li>New Content Monthly</li>
+        </ul>
+        <a href="#" class="btn btn-primary" style="width:100%;justify-content:center" onclick="showPage('pricing');return false">Join VIP — $19.99/mo</a>
+      </div>
+      <!-- 1-on-1 -->
+      <div class="pricing-card reveal reveal-delay-2">
+        <div class="pricing-tier">Elite</div>
+        <div class="pricing-name">1-on-1 Mentorship</div>
+        <div class="pricing-price"><span class="amount">$499</span><span class="period"> per session</span></div>
+        <div class="pricing-desc">Work directly with Shah. Personalized coaching tailored to your goals.</div>
+        <ul class="pricing-features">
+          <li>60-Min Private Session with Shah</li>
+          <li>Custom Trading Plan</li>
+          <li>Screen Share & Live Analysis</li>
+          <li>Recording Included</li>
+          <li>Follow-Up Notes</li>
+        </ul>
+        <a href="#" class="btn btn-secondary" style="width:100%;justify-content:center" onclick="showPage('booking');return false">Book a Session</a>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- Testimonials -->
+  <div class="section">
+    <div class="section-label reveal">Testimonials</div>
+    <h2 class="section-title reveal reveal-delay-1">Traders Are <span style="color:var(--accent)">Winning</span></h2>
+    <div class="testimonials-grid">
+      <div class="testimonial-card reveal">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"Shah's candle methodology changed everything for me. I went from losing trades to a consistent 3-5% monthly return. The VIP signals alone pay for the membership 10x over."</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">AK</div>
+          <div>
+            <div class="testimonial-name">Ahmed Khan</div>
+            <div class="testimonial-handle">VIP Member · Karachi</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card reveal reveal-delay-1">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"The 1-on-1 session with Shah was worth every dollar. He reviewed my chart analysis and within a week I completely restructured my approach. Best investment I made."</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">FA</div>
+          <div>
+            <div class="testimonial-name">Fatima Aziz</div>
+            <div class="testimonial-handle">1-on-1 Client · Lahore</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card reveal reveal-delay-2">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"The live streams are fire. Shah explains every entry and exit in real-time. I've learned more watching him trade for 2 weeks than I did in 2 years on YouTube."</p>
+        <div class="testimonial-author">
+          <div class="testimonial-avatar">MR</div>
+          <div>
+            <div class="testimonial-name">Mikael R.</div>
+            <div class="testimonial-handle">Free Member · Dubai</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA Banner -->
+  <div class="cta-banner reveal">
+    <div class="section-label">Start Today</div>
+    <h2 class="section-title">Ready to Trade Smarter?</h2>
+    <p style="color:var(--text-muted);max-width:500px;margin:16px auto 40px;font-size:1.05rem">Join thousands of traders who are learning from Shah. Free to start — no credit card needed.</p>
+    <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap">
+      <a href="#" class="btn btn-primary" onclick="showPage('pricing');return false">Join Free Today →</a>
+      <a href="#" class="btn btn-ghost" onclick="showPage('booking');return false">Book 1-on-1 Session</a>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-logo">SHAHXCANDLES</div>
+    <div class="footer-links">
+      <a href="#" onclick="showPage('pricing');return false">Pricing</a>
+      <a href="#" onclick="showPage('stream');return false">Live</a>
+      <a href="#" onclick="showPage('booking');return false">1-on-1</a>
+      <a href="#">Terms</a>
+      <a href="#">Privacy</a>
+    </div>
+    <div class="footer-copy">© 2026 SHAHXCANDLES. All rights reserved.</div>
+  </footer>
+
+</div><!-- /page-landing -->
+
+<!-- ============================================================
+     PAGE: DASHBOARD
+============================================================ -->
+<div id="page-dashboard" class="page">
+  <div class="dashboard-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">Main</div>
+        <div class="sidebar-item active">🏠 Dashboard</div>
+        <div class="sidebar-item" onclick="showPage('stream')">📡 Live Stream</div>
+        <div class="sidebar-item" onclick="showPage('vip')">🎓 Video Library</div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">Trading</div>
+        <div class="sidebar-item">📊 Signals <span class="sidebar-badge">3</span></div>
+        <div class="sidebar-item">📅 Schedule</div>
+        <div class="sidebar-item">💬 VIP Chat <span class="sidebar-badge">12</span></div>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">Account</div>
+        <div class="sidebar-item" onclick="showPage('booking')">🤝 Book 1-on-1</div>
+        <div class="sidebar-item">⚙️ Settings</div>
+        <div class="sidebar-item">🚪 Logout</div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="dashboard-main">
+      <div class="dashboard-header">
+        <div>
+          <div style="font-size:.8rem;color:var(--text-muted);margin-bottom:4px">Monday, June 9 · 2026</div>
+          <div class="dashboard-welcome">Welcome back, <span>Ahmed</span> 👋</div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:center">
+          <div class="badge badge-accent">VIP Member</div>
+          <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85rem;color:#0F0F0F">AK</div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="dash-stats">
+        <div class="dash-stat">
+          <div class="dash-stat-label">Videos Watched</div>
+          <div class="dash-stat-value">7<span style="font-size:1rem;color:var(--text-muted)">/20</span></div>
+          <div class="dash-stat-change">↑ 2 this week</div>
+        </div>
+        <div class="dash-stat">
+          <div class="dash-stat-label">Active Signals</div>
+          <div class="dash-stat-value">3</div>
+          <div class="dash-stat-change">2 BUY · 1 SELL</div>
+        </div>
+        <div class="dash-stat">
+          <div class="dash-stat-label">Next Stream</div>
+          <div class="dash-stat-value" style="font-size:1.2rem">Today 8PM</div>
+          <div class="dash-stat-change" style="color:var(--accent)">PKT</div>
+        </div>
+        <div class="dash-stat">
+          <div class="dash-stat-label">Member Since</div>
+          <div class="dash-stat-value" style="font-size:1.2rem">May 2026</div>
+          <div class="dash-stat-change">Day 32</div>
+        </div>
+      </div>
+
+      <!-- Live Banner -->
+      <div class="live-banner" onclick="showPage('stream')" style="cursor:pointer">
+        <div class="live-info">
+          <div class="live-dot"></div>
+          <div class="live-label">LIVE NOW</div>
+          <div>
+            <div style="font-weight:700">Gold Analysis + EUR/USD Setups</div>
+            <div style="font-size:.8rem;color:var(--text-muted)">Started 34 min ago · 847 viewers</div>
+          </div>
+        </div>
+        <a href="#" class="btn btn-primary" onclick="showPage('stream');return false">Join Stream →</a>
+      </div>
+
+      <!-- Two Column -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:32px">
+
+        <!-- Signals -->
+        <div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+            <div style="font-weight:700">Latest Signals</div>
+            <span class="badge badge-accent">3 Active</span>
+          </div>
+          <div class="signal-item">
+            <div class="signal-pair">XAUUSD</div>
+            <div class="signal-dir buy">BUY</div>
+            <div class="signal-info">
+              <div style="font-size:.85rem;font-weight:600">Entry: 2,314.50</div>
+              <div class="signal-entry">TP: 2,340 · SL: 2,305</div>
+              <div class="signal-tp">+25.5 pips</div>
+            </div>
+            <div class="signal-time">2h ago</div>
+          </div>
+          <div class="signal-item">
+            <div class="signal-pair">EURUSD</div>
+            <div class="signal-dir buy">BUY</div>
+            <div class="signal-info">
+              <div style="font-size:.85rem;font-weight:600">Entry: 1.0845</div>
+              <div class="signal-entry">TP: 1.0910 · SL: 1.0810</div>
+              <div class="signal-tp">Running +32 pips</div>
+            </div>
+            <div class="signal-time">5h ago</div>
+          </div>
+          <div class="signal-item">
+            <div class="signal-pair">GBPJPY</div>
+            <div class="signal-dir sell">SELL</div>
+            <div class="signal-info">
+              <div style="font-size:.85rem;font-weight:600">Entry: 196.44</div>
+              <div class="signal-entry">TP: 195.80 · SL: 196.90</div>
+              <div class="signal-tp">Waiting...</div>
+            </div>
+            <div class="signal-time">8h ago</div>
+          </div>
+        </div>
+
+        <!-- Schedule -->
+        <div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+            <div style="font-weight:700">Upcoming Sessions</div>
+            <span class="badge badge-green">This Week</span>
+          </div>
+          <div class="schedule-item">
+            <div class="schedule-date"><div class="schedule-day">MON</div><div class="schedule-num">9</div></div>
+            <div class="schedule-info">
+              <div class="schedule-name">Gold + EUR/USD Analysis</div>
+              <div class="schedule-time">8:00 PM · PKT · 90 min</div>
+            </div>
+            <div class="schedule-type live">LIVE</div>
+          </div>
+          <div class="schedule-item">
+            <div class="schedule-date"><div class="schedule-day">WED</div><div class="schedule-num">11</div></div>
+            <div class="schedule-info">
+              <div class="schedule-name">Candle Patterns Deep Dive</div>
+              <div class="schedule-time">7:00 PM · PKT · 60 min</div>
+            </div>
+            <div class="schedule-type vip">VIP ONLY</div>
+          </div>
+          <div class="schedule-item">
+            <div class="schedule-date"><div class="schedule-day">FRI</div><div class="schedule-num">13</div></div>
+            <div class="schedule-info">
+              <div class="schedule-name">Weekly Market Review</div>
+              <div class="schedule-time">9:00 PM · PKT · 120 min</div>
+            </div>
+            <div class="schedule-type live">LIVE</div>
+          </div>
+          <div class="schedule-item">
+            <div class="schedule-date"><div class="schedule-day">SAT</div><div class="schedule-num">14</div></div>
+            <div class="schedule-info">
+              <div class="schedule-name">Risk Management Masterclass</div>
+              <div class="schedule-time">6:00 PM · PKT · 45 min</div>
+            </div>
+            <div class="schedule-type webinar">WEBINAR</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Videos -->
+      <div style="margin-bottom:16px;display:flex;align-items:center;justify-content:space-between">
+        <div style="font-weight:700">Continue Learning</div>
+        <a href="#" style="font-size:.85rem;color:var(--accent)" onclick="showPage('vip');return false">View all 20 →</a>
+      </div>
+      <div class="video-grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">
+        <div class="video-card" onclick="showPage('vip')">
+          <div class="video-thumb">
+            <div class="video-thumb-bg" style="background:linear-gradient(135deg,#1a2a1a,#0a1a0a)"></div>
+            <div class="video-play">▶</div>
+            <div class="video-duration">18:32</div>
+          </div>
+          <div class="video-info">
+            <div class="video-title">Module 8: Reading Candle Formations</div>
+            <div class="video-meta">Module 8 · 18 min</div>
+            <div class="video-progress"><div class="video-progress-fill" style="width:60%"></div></div>
+          </div>
+        </div>
+        <div class="video-card" onclick="showPage('vip')">
+          <div class="video-thumb">
+            <div class="video-thumb-bg" style="background:linear-gradient(135deg,#1a1a2a,#0a0a1a)"></div>
+            <div class="video-play">▶</div>
+            <div class="video-duration">24:10</div>
+          </div>
+          <div class="video-info">
+            <div class="video-title">Module 9: Support & Resistance Levels</div>
+            <div class="video-meta">Module 9 · 24 min</div>
+            <div class="video-progress"><div class="video-progress-fill" style="width:0%"></div></div>
+          </div>
+        </div>
+        <div class="video-card" onclick="showPage('vip')">
+          <div class="video-thumb">
+            <div class="video-thumb-bg" style="background:linear-gradient(135deg,#2a1a1a,#1a0a0a)"></div>
+            <div class="video-play">▶</div>
+            <div class="video-duration">31:45</div>
+          </div>
+          <div class="video-info">
+            <div class="video-title">Module 10: Entry & Exit Mastery</div>
+            <div class="video-meta">Module 10 · 31 min</div>
+            <div class="video-progress"><div class="video-progress-fill" style="width:0%"></div></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div><!-- /page-dashboard -->
+
+<!-- ============================================================
+     PAGE: LIVE STREAM
+============================================================ -->
+<div id="page-stream" class="page">
+  <div class="stream-layout">
+    <!-- Player -->
+    <div class="stream-main">
+      <div class="stream-player">
+        <div class="stream-placeholder">
+          <div class="stream-placeholder-icon">📡</div>
+          <div style="font-size:1.2rem;font-weight:700;margin-bottom:8px">Live Stream</div>
+          <div class="stream-placeholder-text">Stream player embedded here<br/>(HLS / YouTube Live / own server)</div>
+          <div style="margin-top:24px">
+            <span class="badge badge-red" style="font-size:.75rem">● LIVE</span>
+            <span style="margin-left:12px;font-size:.85rem;color:var(--text-muted)">847 viewers</span>
+          </div>
+        </div>
+      </div>
+      <div class="stream-player-bar">
+        <span class="stream-live-badge">LIVE</span>
+        <div class="stream-viewers">👁 847</div>
+        <div class="stream-title-bar">Gold Analysis + EUR/USD Setups — Shah</div>
+        <div class="stream-controls">
+          <button class="stream-btn">🔔 Notify</button>
+          <button class="stream-btn">📤 Share</button>
+          <button class="stream-btn btn-primary" style="background:var(--accent);color:#0F0F0F;border-color:var(--accent)">⛶ Fullscreen</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat -->
+    <div class="chat-panel">
+      <div class="chat-header">
+        <div class="chat-header-title">Live Chat</div>
+        <div class="chat-online">● 847 online</div>
+      </div>
+      <div class="chat-messages" id="chat-messages">
+        <div class="chat-msg">
+          <div class="chat-msg-header"><span class="chat-msg-user vip">AhmedK</span><span class="chat-msg-time">14:32</span></div>
+          <div class="chat-msg-text">gold is looking bullish above 2310</div>
+        </div>
+        <div class="chat-msg">
+          <div class="chat-msg-header"><span class="chat-msg-user">FatimaTrades</span><span class="chat-msg-time">14:33</span></div>
+          <div class="chat-msg-text">shah can you show the 4H chart?</div>
+        </div>
+        <div class="chat-msg">
+          <div class="chat-msg-header"><span class="chat-msg-user" style="color:var(--accent2)">SHAH ✦</span><span class="chat-msg-time">14:33</span></div>
+          <div class="chat-msg-text" style="color:var(--text)">Yes showing 4H now, look at this doji + engulfing combo at support 🔥</div>
+        </div>
+        <div class="chat-msg">
+          <div class="chat-msg-header"><span class="chat-msg-user vip">UmarFX</span><span class="chat-msg-time">14:34</span></div>
+          <div class="chat-msg-text">already in this trade from yesterday entry, +42 pips 🙏</div>
+        </div>
+        <div class="chat-msg">
+          <div class="chat-msg-header"><span class="chat-msg-user">ZaraInvests</span><span class="chat-msg-time">14:34</span></div>
+          <div class="chat-msg-text">what's the SL on EURUSD?</div>
+        </div>
+        <div class="chat-msg">
+          <div class="chat-msg-header"><span class="chat-msg-user" style="color:var(--accent2)">SHAH ✦</span><span class="chat-msg-time">14:35</span></div>
+          <div class="chat-msg-text" style="color:var(--text)">SL below 1.0810 — see the signal in VIP chat with full levels 📊</div>
+        </div>
+        <div class="chat-msg">
+          <div class="chat-msg-header"><span class="chat-msg-user vip">HamzaT</span><span class="chat-msg-time">14:35</span></div>
+          <div class="chat-msg-text">best trading education online, 100%</div>
+        </div>
+        <div class="chat-msg">
+          <div class="chat-msg-header"><span class="chat-msg-user">NorhanFX</span><span class="chat-msg-time">14:36</span></div>
+          <div class="chat-msg-text">how do I upgrade to VIP?</div>
+        </div>
+        <div class="chat-msg">
+          <div class="chat-msg-header"><span class="chat-msg-user">BasitTrader</span><span class="chat-msg-time">14:37</span></div>
+          <div class="chat-msg-text">mashaAllah great analysis bhai</div>
+        </div>
+        <div class="chat-msg">
+          <div class="chat-msg-header"><span class="chat-msg-user vip">RanaFX</span><span class="chat-msg-time">14:38</span></div>
+          <div class="chat-msg-text">VIP is totally worth it — the video library alone changed my trading 💯</div>
+        </div>
+      </div>
+      <div class="chat-input-area">
+        <input class="chat-input" placeholder="Say something..." id="chat-input-field"/>
+        <button class="chat-send" onclick="sendChatMsg()">Send</button>
+      </div>
+    </div>
+  </div>
+</div><!-- /page-stream -->
+
+<!-- ============================================================
+     PAGE: VIP AREA
+============================================================ -->
+<div id="page-vip" class="page">
+  <div class="vip-layout">
+    <!-- Player Side -->
+    <div>
+      <div class="vip-video-player">
+        <div style="position:absolute;inset:0;background:linear-gradient(135deg,#0a1a0a,#000)"></div>
+        <div class="vip-player-overlay">
+          <div class="vip-big-play">▶</div>
+        </div>
+        <div style="position:absolute;bottom:20px;left:20px;z-index:2">
+          <div class="badge badge-accent" style="margin-bottom:8px">VIP EXCLUSIVE</div>
+        </div>
+      </div>
+      <div class="vip-info">
+        <div class="vip-module">Module 8 of 20</div>
+        <div class="vip-video-title">Reading Candle Formations in Live Markets</div>
+        <div class="vip-video-meta">
+          <span>🕐 18 min 32 sec</span>
+          <span>📅 Published May 2026</span>
+          <span style="color:var(--accent)">▶ 1.2K views</span>
+        </div>
+        <div style="margin-top:24px;padding:24px;background:var(--panel);border:1px solid var(--border);border-radius:var(--radius)">
+          <div style="font-weight:700;margin-bottom:12px">In this lesson:</div>
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:8px">
+            <li style="font-size:.9rem;color:var(--text-muted);display:flex;gap:10px"><span style="color:var(--accent)">→</span> The 7 most powerful candle patterns Shah uses daily</li>
+            <li style="font-size:.9rem;color:var(--text-muted);display:flex;gap:10px"><span style="color:var(--accent)">→</span> How to spot reversals before they happen</li>
+            <li style="font-size:.9rem;color:var(--text-muted);display:flex;gap:10px"><span style="color:var(--accent)">→</span> Combining candles with key support/resistance</li>
+            <li style="font-size:.9rem;color:var(--text-muted);display:flex;gap:10px"><span style="color:var(--accent)">→</span> Live examples from real trades</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Playlist -->
+    <div>
+      <div class="playlist">
+        <div class="playlist-header">
+          <div class="playlist-header-title">Trading Masterclass</div>
+          <div class="playlist-progress-text">7 of 20 completed</div>
+          <div class="playlist-progress-bar"><div class="playlist-progress-fill"></div></div>
+        </div>
+        <div style="max-height:600px;overflow-y:auto">
+          <!-- Completed -->
+          <div class="playlist-item"><div class="playlist-num">1</div><div class="playlist-item-title">Welcome & Platform Overview</div><div class="playlist-item-dur">8:12</div><div class="playlist-check">✓</div></div>
+          <div class="playlist-item"><div class="playlist-num">2</div><div class="playlist-item-title">The Mindset of a Profitable Trader</div><div class="playlist-item-dur">22:05</div><div class="playlist-check">✓</div></div>
+          <div class="playlist-item"><div class="playlist-num">3</div><div class="playlist-item-title">Understanding Markets & Timeframes</div><div class="playlist-item-dur">19:44</div><div class="playlist-check">✓</div></div>
+          <div class="playlist-item"><div class="playlist-num">4</div><div class="playlist-item-title">Key Levels: Support & Resistance</div><div class="playlist-item-dur">27:18</div><div class="playlist-check">✓</div></div>
+          <div class="playlist-item"><div class="playlist-num">5</div><div class="playlist-item-title">Trend Analysis from Scratch</div><div class="playlist-item-dur">31:00</div><div class="playlist-check">✓</div></div>
+          <div class="playlist-item"><div class="playlist-num">6</div><div class="playlist-item-title">Risk Management & Position Sizing</div><div class="playlist-item-dur">25:33</div><div class="playlist-check">✓</div></div>
+          <div class="playlist-item"><div class="playlist-num">7</div><div class="playlist-item-title">Introduction to Candlestick Analysis</div><div class="playlist-item-dur">14:50</div><div class="playlist-check">✓</div></div>
+          <!-- Current -->
+          <div class="playlist-item active"><div class="playlist-num">8</div><div class="playlist-item-title">Reading Candle Formations Live</div><div class="playlist-item-dur">18:32</div></div>
+          <!-- Remaining -->
+          <div class="playlist-item"><div class="playlist-num">9</div><div class="playlist-item-title">Support & Resistance in Practice</div><div class="playlist-item-dur">24:10</div></div>
+          <div class="playlist-item"><div class="playlist-num">10</div><div class="playlist-item-title">Entry & Exit Mastery</div><div class="playlist-item-dur">31:45</div></div>
+          <div class="playlist-item"><div class="playlist-num">11</div><div class="playlist-item-title">Shah's Complete Trading System</div><div class="playlist-item-dur">44:22</div></div>
+          <div class="playlist-item"><div class="playlist-num">12</div><div class="playlist-item-title">Fibonacci & Golden Ratios</div><div class="playlist-item-dur">28:00</div></div>
+          <div class="playlist-item"><div class="playlist-num">13</div><div class="playlist-item-title">Trading News & Fundamentals</div><div class="playlist-item-dur">19:55</div></div>
+          <div class="playlist-item"><div class="playlist-num">14</div><div class="playlist-item-title">Psychology of Winning Traders</div><div class="playlist-item-dur">35:10</div></div>
+          <div class="playlist-item"><div class="playlist-num">15</div><div class="playlist-item-title">Building a Trading Routine</div><div class="playlist-item-dur">22:40</div></div>
+          <div class="playlist-item"><div class="playlist-num">16</div><div class="playlist-item-title">Forex Pairs Deep Dive</div><div class="playlist-item-dur">29:18</div></div>
+          <div class="playlist-item"><div class="playlist-num">17</div><div class="playlist-item-title">Gold (XAUUSD) Strategy</div><div class="playlist-item-dur">33:05</div></div>
+          <div class="playlist-item"><div class="playlist-num">18</div><div class="playlist-item-title">Indices & Crypto Basics</div><div class="playlist-item-dur">27:44</div></div>
+          <div class="playlist-item"><div class="playlist-num">19</div><div class="playlist-item-title">Building Your Personal System</div><div class="playlist-item-dur">40:00</div></div>
+          <div class="playlist-item"><div class="playlist-num">20</div><div class="playlist-item-title">Advanced Shah Methodology</div><div class="playlist-item-dur">58:30</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div><!-- /page-vip -->
+
+<!-- ============================================================
+     PAGE: PRICING
+============================================================ -->
+<div id="page-pricing" class="page">
+  <div class="pricing-page-hero">
+    <div class="section-label">Pricing</div>
+    <h1 class="section-title">Invest in Your Trading Future</h1>
+    <p class="section-sub" style="margin:16px auto">Choose the plan that fits where you are. Start free, scale up when ready.</p>
+  </div>
+
+  <div style="max-width:1100px;margin:0 auto;padding:0 40px 80px">
+    <div class="pricing-grid">
+      <!-- Free -->
+      <div class="pricing-card">
+        <div class="pricing-tier">Free</div>
+        <div class="pricing-name">Community</div>
+        <div class="pricing-price"><span class="free-label">$0</span></div>
+        <div class="pricing-desc">Zero cost entry. Watch Shah trade live and join a global community of traders.</div>
+        <ul class="pricing-features">
+          <li>All Live Streams (Free Access)</li>
+          <li>Live Stream Chat</li>
+          <li>Email Newsletter & Updates</li>
+          <li>Public Schedule</li>
+          <li>Community Access</li>
+        </ul>
+        <a href="#" class="btn btn-secondary" style="width:100%;justify-content:center">Create Free Account</a>
+        <div style="text-align:center;font-size:.75rem;color:var(--text-muted);margin-top:12px">No credit card needed</div>
+      </div>
+
+      <!-- VIP -->
+      <div class="pricing-card featured">
+        <div class="pricing-tier">VIP</div>
+        <div class="pricing-name">Members Club</div>
+        <div class="pricing-price"><span class="amount">$19</span><span class="period">.99 / month</span></div>
+        <div class="pricing-desc">Full access to the masterclass, signals, and VIP community.</div>
+        <ul class="pricing-features">
+          <li>Everything in Free</li>
+          <li>20 Trading Masterclass Videos (HD)</li>
+          <li>Live Trade Signals (Entry, TP, SL)</li>
+          <li>Push Notifications for Signals</li>
+          <li>Private VIP Group Chat</li>
+          <li>Monthly New Content</li>
+          <li>Priority Support</li>
+        </ul>
+        <a href="#paypal-vip" class="btn btn-primary" style="width:100%;justify-content:center">
+          <img src="https://www.paypalobjects.com/webstatic/en_US/i/buttons/PP_logo_h_100x26.png" alt="PayPal" style="height:18px;filter:brightness(0);opacity:.9"/> Pay with PayPal
+        </a>
+        <div style="text-align:center;font-size:.75rem;color:var(--text-muted);margin-top:12px">Cancel anytime · Secure payment</div>
+      </div>
+
+      <!-- 1-on-1 -->
+      <div class="pricing-card">
+        <div class="pricing-tier">Elite</div>
+        <div class="pricing-name">1-on-1 Mentorship</div>
+        <div class="pricing-price"><span class="amount">$499</span><span class="period"> per session</span></div>
+        <div class="pricing-desc">Direct access to Shah. A complete session tailored to your trading style and goals.</div>
+        <ul class="pricing-features">
+          <li>60-Minute Private Session</li>
+          <li>Custom Trading Plan</li>
+          <li>Live Chart Analysis Together</li>
+          <li>Screen Share Support</li>
+          <li>Session Recording</li>
+          <li>Follow-Up Action Notes</li>
+          <li>30-Day Email Q&A Access</li>
+        </ul>
+        <a href="#" class="btn btn-secondary" style="width:100%;justify-content:center" onclick="showPage('booking');return false">Book a Session →</a>
+        <div style="text-align:center;font-size:.75rem;color:var(--text-muted);margin-top:12px">Limited spots available each month</div>
+      </div>
+    </div>
+
+    <!-- Compare Table -->
+    <div style="margin-top:80px">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:32px;text-align:center">Feature Comparison</h2>
+      <div style="background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden">
+        <table class="compare-table" style="width:100%">
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>Free</th>
+              <th style="color:var(--accent)">VIP</th>
+              <th>1-on-1</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Live Streams</td><td><span class="check-yes">✓</span></td><td><span class="check-yes">✓</span></td><td><span class="check-yes">✓</span></td></tr>
+            <tr><td>Live Chat</td><td><span class="check-yes">✓</span></td><td><span class="check-yes">✓</span></td><td><span class="check-yes">✓</span></td></tr>
+            <tr><td>Email Newsletter</td><td><span class="check-yes">✓</span></td><td><span class="check-yes">✓</span></td><td><span class="check-yes">✓</span></td></tr>
+            <tr><td>20 Masterclass Videos</td><td><span class="check-no">✗</span></td><td><span class="check-yes">✓</span></td><td><span class="check-yes">✓</span></td></tr>
+            <tr><td>Trade Signals</td><td><span class="check-no">✗</span></td><td><span class="check-yes">✓</span></td><td><span class="check-yes">✓</span></td></tr>
+            <tr><td>Push Notifications</td><td><span class="check-no">✗</span></td><td><span class="check-yes">✓</span></td><td><span class="check-yes">✓</span></td></tr>
+            <tr><td>VIP Group Chat</td><td><span class="check-no">✗</span></td><td><span class="check-yes">✓</span></td><td><span class="check-yes">✓</span></td></tr>
+            <tr><td>Private 1-on-1 Session</td><td><span class="check-no">✗</span></td><td><span class="check-no">✗</span></td><td><span class="check-yes">✓</span></td></tr>
+            <tr><td>Custom Trading Plan</td><td><span class="check-no">✗</span></td><td><span class="check-no">✗</span></td><td><span class="check-yes">✓</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div><!-- /page-pricing -->
+
+<!-- ============================================================
+     PAGE: BOOKING
+============================================================ -->
+<div id="page-booking" class="page">
+  <div class="booking-layout">
+    <!-- Shah Profile -->
+    <div>
+      <div class="shah-profile">
+        <div class="shah-avatar">S</div>
+        <div class="shah-name">Shah</div>
+        <div class="shah-title">Professional Forex & Commodities Trader</div>
+        <p class="shah-bio">With over 10 years of live market experience, Shah has developed a unique methodology built around candlestick mastery and key level analysis. He has mentored traders across Pakistan, the Gulf, and Europe — helping them build consistent, profitable systems.</p>
+        <div class="shah-badges">
+          <span class="badge badge-accent">10+ Years Trading</span>
+          <span class="badge badge-green">Verified Trader</span>
+          <span class="badge badge-accent">Candle Specialist</span>
+        </div>
+        <div class="shah-stat-row">
+          <div class="shah-stat"><div class="shah-stat-val">12K+</div><div class="shah-stat-lbl">Students</div></div>
+          <div class="shah-stat"><div class="shah-stat-val">87%</div><div class="shah-stat-lbl">Win Rate</div></div>
+          <div class="shah-stat"><div class="shah-stat-val">4.9★</div><div class="shah-stat-lbl">Rating</div></div>
+        </div>
+      </div>
+
+      <div style="margin-top:40px;background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:24px">
+        <div style="font-weight:700;margin-bottom:16px">Session Includes:</div>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:10px">
+          <li style="display:flex;gap:12px;font-size:.9rem"><span style="color:var(--accent)">✓</span> 60-minute video call with Shah</li>
+          <li style="display:flex;gap:12px;font-size:.9rem"><span style="color:var(--accent)">✓</span> Chart analysis of your specific pairs</li>
+          <li style="display:flex;gap:12px;font-size:.9rem"><span style="color:var(--accent)">✓</span> Personalized trading plan</li>
+          <li style="display:flex;gap:12px;font-size:.9rem"><span style="color:var(--accent)">✓</span> Full recording of the session</li>
+          <li style="display:flex;gap:12px;font-size:.9rem"><span style="color:var(--accent)">✓</span> 30-day email follow-up access</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Calendly Mock -->
+    <div>
+      <div class="calendly-mock">
+        <div class="calendly-header">
+          <div class="calendly-title">Book 1-on-1 Session</div>
+          <div class="calendly-duration">⏱ 60 minutes &nbsp;·&nbsp; 💻 Video Call &nbsp;·&nbsp; <span style="color:var(--accent)">$499</span></div>
+        </div>
+        <div class="calendly-body">
+          <div class="calendly-month">
+            <div class="calendly-month-name">June 2026</div>
+            <div style="display:flex;gap:8px">
+              <button class="calendly-month-nav">‹</button>
+              <button class="calendly-month-nav">›</button>
+            </div>
+          </div>
+          <div class="calendly-week">
+            <div class="calendly-week-day">SUN</div><div class="calendly-week-day">MON</div><div class="calendly-week-day">TUE</div><div class="calendly-week-day">WED</div><div class="calendly-week-day">THU</div><div class="calendly-week-day">FRI</div><div class="calendly-week-day">SAT</div>
+          </div>
+          <div class="calendly-days" id="cal-days">
+            <!-- filled by JS -->
+          </div>
+          <div class="time-slots" id="time-slots" style="display:none">
+            <div class="time-slot-label">Select a time (PKT)</div>
+            <div class="time-slots-grid">
+              <div class="time-slot" onclick="selectTime(this)">6:00 PM</div>
+              <div class="time-slot" onclick="selectTime(this)">7:00 PM</div>
+              <div class="time-slot" onclick="selectTime(this)">8:00 PM</div>
+              <div class="time-slot" onclick="selectTime(this)">9:00 PM</div>
+            </div>
+          </div>
+          <div class="calendly-confirm" id="cal-confirm" style="display:none">
+            <div class="pricing-detail">
+              <span class="pricing-detail-label">1-on-1 Session (60 min)</span>
+              <span class="pricing-detail-price">$499</span>
+            </div>
+            <a href="#" class="btn btn-primary" style="width:100%;justify-content:center">
+              Confirm & Pay with PayPal →
+            </a>
+            <div style="text-align:center;font-size:.75rem;color:var(--text-muted);margin-top:12px">Secure payment · Booking confirmed instantly</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div><!-- /page-booking -->
+
+<!-- ============================================================
+     SCRIPTS
+============================================================ -->
+<script>
+// ===== PAGE NAVIGATION =====
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  window.scrollTo(0, 0);
+  initReveal();
+  if (id === 'landing') initHeroCanvas();
+}
+
+// ===== NAV HIDE/SHOW =====
+let lastScroll = 0;
+window.addEventListener('scroll', () => {
+  const nav = document.getElementById('navbar');
+  const current = window.scrollY;
+  if (current > lastScroll && current > 100) nav.style.transform = 'translateY(-100%)';
+  else nav.style.transform = '';
+  lastScroll = current;
+});
+function toggleMenu() { /* mobile — add if needed */ }
+
+// ===== SCROLL REVEAL =====
+function initReveal() {
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => {
+    el.classList.remove('visible');
+    obs.observe(el);
+  });
+}
+initReveal();
+
+// ===== HERO CANVAS — Animated Candlestick Chart =====
+function initHeroCanvas() {
+  const canvas = document.getElementById('hero-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+
+  function resize() {
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const ACCENT = '#CDF140';
+  const GREEN = '#00E38C';
+  const RED = '#FF4D4D';
+  const COLS = 60;
+
+  // Generate random candle data
+  let candles = [];
+  let price = 2300;
+  for (let i = 0; i < COLS; i++) {
+    const open = price;
+    const change = (Math.random() - 0.48) * 12;
+    const close = open + change;
+    const high = Math.max(open, close) + Math.random() * 6;
+    const low = Math.min(open, close) - Math.random() * 6;
+    price = close;
+    candles.push({ open, close, high, low });
+  }
+
+  let offset = 0;
+  let animFrame;
+
+  function draw() {
+    const W = canvas.width;
+    const H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    const minP = Math.min(...candles.map(c => c.low));
+    const maxP = Math.max(...candles.map(c => c.high));
+    const range = maxP - minP;
+    const pad = H * 0.15;
+    const chartH = H - pad * 2;
+
+    const toY = (p) => pad + chartH - ((p - minP) / range) * chartH;
+
+    const candleW = (W / COLS) * 0.6;
+    const gap = W / COLS;
+
+    // Grid lines
+    ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 6; i++) {
+      const y = pad + (chartH / 5) * i;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(W, y);
+      ctx.stroke();
+    }
+
+    // Price line (last close)
+    const lastPrice = candles[candles.length - 1].close;
+    const lineY = toY(lastPrice);
+    ctx.strokeStyle = 'rgba(205,241,64,0.3)';
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(0, lineY);
+    ctx.lineTo(W, lineY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Candles
+    candles.forEach((c, i) => {
+      const x = gap * i + gap * 0.5 + (offset % gap);
+      const isBull = c.close >= c.open;
+      const color = isBull ? GREEN : RED;
+      const alpha = 0.3 + (i / COLS) * 0.7;
+
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.5;
+
+      // Wick
+      ctx.beginPath();
+      ctx.moveTo(x, toY(c.high));
+      ctx.lineTo(x, toY(c.low));
+      ctx.stroke();
+
+      // Body
+      const bodyTop = toY(Math.max(c.open, c.close));
+      const bodyBot = toY(Math.min(c.open, c.close));
+      const bodyH = Math.max(bodyBot - bodyTop, 2);
+      ctx.fillStyle = isBull ? 'rgba(0,227,140,0.25)' : 'rgba(255,77,77,0.2)';
+      ctx.fillRect(x - candleW / 2, bodyTop, candleW, bodyH);
+      ctx.strokeRect(x - candleW / 2, bodyTop, candleW, bodyH);
+    });
+
+    ctx.globalAlpha = 1;
+
+    // Accent glow at bottom
+    const grad = ctx.createLinearGradient(0, H * 0.7, 0, H);
+    grad.addColorStop(0, 'rgba(205,241,64,0)');
+    grad.addColorStop(1, 'rgba(205,241,64,0.04)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, H * 0.7, W, H * 0.3);
+
+    // Scroll candles
+    offset -= 0.4;
+    if (offset < -gap) {
+      offset += gap;
+      candles.shift();
+      const last = candles[candles.length - 1];
+      const open = last.close;
+      const change = (Math.random() - 0.48) * 12;
+      const close = open + change;
+      candles.push({
+        open,
+        close,
+        high: Math.max(open, close) + Math.random() * 6,
+        low: Math.min(open, close) - Math.random() * 6
+      });
+    }
+
+    animFrame = requestAnimationFrame(draw);
+  }
+  if (animFrame) cancelAnimationFrame(animFrame);
+  draw();
+}
+initHeroCanvas();
+
+// ===== CHAT =====
+const chatMsgs = [
+  { user: 'KarimFX', text: 'breakout confirmed on 4H 🔥', vip: false },
+  { user: 'NadiaTrades', text: 'waiting for retest before entry', vip: true },
+  { user: 'ShahFan88', text: 'perfect setup bhai mashAllah', vip: false },
+  { user: 'SHAH ✦', text: 'good patience — let price come to you', vip: false, isShah: true },
+  { user: 'ZahidPips', text: '+67 pips on gold 🙏', vip: true },
+  { user: 'MaryamFX', text: 'can you look at GBPUSD?', vip: false },
+];
+let chatIdx = 0;
+
+function sendChatMsg() {
+  const input = document.getElementById('chat-input-field');
+  const text = input.value.trim();
+  if (!text) return;
+  appendMsg('You', text, false);
+  input.value = '';
+}
+function appendMsg(user, text, isShah) {
+  const container = document.getElementById('chat-messages');
+  if (!container) return;
+  const div = document.createElement('div');
+  div.className = 'chat-msg';
+  const now = new Date();
+  const time = now.getHours() + ':' + String(now.getMinutes()).padStart(2, '0');
+  const color = isShah ? 'var(--accent2)' : (user === 'You' ? 'var(--accent)' : '');
+  div.innerHTML = `
+    <div class="chat-msg-header">
+      <span class="chat-msg-user" style="color:${color}">${user}</span>
+      <span class="chat-msg-time">${time}</span>
+    </div>
+    <div class="chat-msg-text" style="${isShah ? 'color:var(--text)' : ''}">${text}</div>
+  `;
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+setInterval(() => {
+  const msg = chatMsgs[chatIdx % chatMsgs.length];
+  appendMsg(msg.user, msg.text, msg.isShah);
+  chatIdx++;
+}, 4000);
+
+// ===== CALENDAR =====
+function buildCalendar() {
+  const container = document.getElementById('cal-days');
+  if (!container) return;
+  const year = 2026, month = 5; // June
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const available = [11, 12, 16, 17, 18, 23, 24, 25, 30];
+
+  container.innerHTML = '';
+  for (let i = 0; i < firstDay; i++) {
+    const d = document.createElement('div');
+    d.className = 'cal-day empty';
+    container.appendChild(d);
+  }
+  for (let d = 1; d <= daysInMonth; d++) {
+    const day = document.createElement('div');
+    const isAvail = available.includes(d);
+    const isToday = d === 9;
+    day.className = 'cal-day ' + (isAvail ? 'available' : 'unavailable') + (isToday ? ' today' : '');
+    day.textContent = d;
+    if (isAvail) day.onclick = () => selectDay(day, d);
+    container.appendChild(day);
+  }
+}
+function selectDay(el, day) {
+  document.querySelectorAll('.cal-day.selected').forEach(d => d.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('time-slots').style.display = 'block';
+}
+function selectTime(el) {
+  document.querySelectorAll('.time-slot.selected').forEach(t => t.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('cal-confirm').style.display = 'block';
+}
+buildCalendar();
+
+// Handle input Enter key
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    const input = document.getElementById('chat-input-field');
+    if (document.activeElement === input) sendChatMsg();
+  }
+});
+</script>
+
+</body>
+</html>
